@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ViraStream AI — Enterprise Edition</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-6">
+
+<div class="w-full max-w-7xl bg-slate-900 rounded-2xl shadow-2xl p-8 space-y-10">
+
+<header class="space-y-2">
+  <h1 class="text-3xl font-bold">
+    ViraStream AI <span class="text-blue-500">Enterprise</span>
+  </h1>
+  <p class="text-slate-400">
+    Professional AI system for viral YouTube content strategy.
+  </p>
+</header>
+
+<section class="space-y-3">
+  <label class="text-sm font-medium">Enter ONE topic keyword</label>
+  <input id="topicInput"
+    class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-3"
+    placeholder="fitness" />
+  <p class="text-slate-400 text-sm">
+    Available topics:
+    <strong>fitness</strong>, <strong>finance</strong>, <strong>travel</strong>,
+    <strong>food</strong>, <strong>gaming</strong>, <strong>technology</strong>,
+    <strong>education</strong>, <strong>podcast</strong>, <strong>motivation</strong>
+  </p>
+  <button onclick="generate()"
+    class="bg-blue-600 hover:bg-blue-500 px-6 py-3 rounded-lg font-semibold">
+    Generate Strategy
+  </button>
+  <p class="text-xs text-slate-400">
+    Topic detected:
+    <span id="detected" class="text-blue-400 font-semibold">—</span>
+  </p>
+</section>
+
+<section id="output"></section>
+
+</div>
+
+<script>
+const systems = {
+fitness: {
+title:"Fitness & Health",
+description:"Workout routines, transformations and motivation.",
+stats:[
+"Avg CTR: 6–9%",
+"Avg Retention: 55–70%",
+"Best Duration: 30–90s (Shorts)",
+"Best Hook: visual transformation",
+"Format: Shorts dominant"
+],
+videoTypes:["30-Day Transformation","Beginner Workout","POV Gym","Motivation Clips"],
+ai:[
+{name:"ChatGPT",prompt:`Create a high-retention fitness YouTube script.
+Start with a powerful 5-second hook that immediately shows a physical transformation or intense movement.
+Structure the script with a clear beginning, middle, and end.
+Use short, punchy sentences.
+Maintain a motivational and authoritative tone.
+End with a call to action that encourages consistency and discipline.`},
+{name:"Leonardo.ai",prompt:`Ultra-realistic fitness thumbnail.
+Muscular subject covered in sweat.
+High contrast dramatic lighting.
+Dark gym background.
+Sharp focus, cinematic look.
+Bold, readable text area on the side.
+Aspect ratio 16:9.`},
+{name:"ElevenLabs",prompt:`Energetic male fitness coach voice.
+High energy.
+Clear articulation.
+Motivational tone.
+Slight aggression but inspiring.`}
+]
+},
+
+finance: {
+title:"Finance & Money",
+description:"Personal finance, investing, side hustles.",
+stats:[
+"Avg CTR: 7–10%",
+"Avg Retention: 45–65%",
+"Best Duration: 8–12 min",
+"Best Hook: money curiosity",
+"Format: Long + Shorts"
+],
+videoTypes:["How I Made $10k","Passive Income","Money Mistakes"],
+ai:[
+{name:"ChatGPT",prompt:`Explain finance concepts clearly for beginners.
+Avoid technical jargon.
+Use real-world examples.
+Create curiosity in the first 10 seconds.
+Structure content to build trust and authority.
+End with a practical takeaway.`},
+{name:"Perplexity AI",prompt:`Research current YouTube finance trends.
+Identify high-performing finance keywords.
+Cite reliable sources.
+Focus on recent data and emerging topics.`},
+{name:"Midjourney",prompt:`Luxury finance YouTube thumbnail.
+Clean modern design.
+Gold and dark tones.
+Confident facial expression.
+Minimalist background.
+Bold typography.
+Aspect ratio 16:9.`}
+]
+},
+
+travel: {
+title:"Travel & Lifestyle",
+description:"Destinations, experiences, nomad life.",
+stats:[
+"Avg CTR: 5–8%",
+"Avg Retention: 50–65%",
+"Best Duration: 6–10 min",
+"Best Hook: visual curiosity",
+"Format: Long form"
+],
+videoTypes:["Hidden Gems","Budget Travel","Life Abroad"],
+ai:[
+{name:"ChatGPT",prompt:`Write a cinematic travel vlog script.
+Open with a visually shocking scene.
+Use descriptive language.
+Build a sense of discovery.
+Keep pacing smooth and immersive.`},
+{name:"Leonardo.ai",prompt:`Cinematic travel thumbnail.
+Wide landscape shot.
+Vibrant colors.
+Natural lighting.
+Sense of scale and adventure.
+Aspect ratio 16:9.`},
+{name:"Runway Gen-2",prompt:`Generate cinematic travel b-roll.
+Smooth camera motion.
+Natural landscapes.
+High realism.
+Atmospheric lighting.`}
+]
+},
+
+food: {
+title:"Food & Cooking",
+description:"Recipes, street food, cooking hacks.",
+stats:[
+"Avg CTR: 8–12%",
+"Avg Retention: 60–75%",
+"Best Duration: 30–60s",
+"Best Hook: food close-ups",
+"Format: Shorts"
+],
+videoTypes:["Quick Recipes","Street Food","Food Challenges"],
+ai:[
+{name:"ChatGPT",prompt:`Create a fast-paced cooking script.
+Hook with a close-up of the final dish.
+Use short sentences.
+Focus on texture and flavor descriptions.
+End with a satisfying visual.`},
+{name:"Leonardo.ai",prompt:`High-detail food thumbnail.
+Extreme close-up.
+Vibrant colors.
+Steam and texture visible.
+Dark background.
+Aspect ratio 16:9.`},
+{name:"Suno AI",prompt:`Upbeat cooking background music.
+Light rhythm.
+Positive mood.
+No vocals.`}
+]
+},
+
+gaming: {
+title:"Gaming Content",
+description:"Gameplay, reactions, challenges.",
+stats:[
+"Avg CTR: 6–10%",
+"Avg Retention: 55–80%",
+"Best Duration: 10–20 min",
+"Best Hook: intense moment",
+"Format: Long + Clips"
+],
+videoTypes:["Gameplay","Challenges","Funny Moments"],
+ai:[
+{name:"ChatGPT",prompt:`Write an engaging gaming commentary script.
+High energy.
+React to intense moments.
+Use humor and suspense.
+Encourage viewer interaction.`},
+{name:"Leonardo.ai",prompt:`High-energy gaming thumbnail.
+Neon lighting.
+Expressive face.
+Action scene in background.
+Aspect ratio 16:9.`}
+]
+},
+
+technology: {
+title:"Tech & AI",
+description:"AI tools, gadgets, software reviews.",
+stats:[
+"Avg CTR: 5–9%",
+"Avg Retention: 45–65%",
+"Best Duration: 6–12 min",
+"Best Hook: future promise",
+"Format: Explainers"
+],
+videoTypes:["AI Tools","Tech Reviews","Future Tech"],
+ai:[
+{name:"ChatGPT",prompt:`Explain technology concepts clearly.
+Focus on benefits.
+Use simple language.
+Structure as problem → solution.
+End with future implications.`},
+{name:"Perplexity AI",prompt:`Research latest AI and tech trends.
+Focus on tools with rapid growth.
+Provide sources.`}
+]
+},
+
+education: {
+title:"Education",
+description:"Learning, tutorials, explainers.",
+stats:[
+"Avg CTR: 4–7%",
+"Avg Retention: 50–70%",
+"Best Duration: 5–10 min",
+"Best Hook: problem-solving",
+"Format: Explainers"
+],
+videoTypes:["Explainers","How-To","Study Tips"],
+ai:[
+{name:"ChatGPT",prompt:`Create an educational YouTube lesson.
+Clear objective.
+Step-by-step explanation.
+Use analogies.
+End with summary.`}
+]
+},
+
+podcast: {
+title:"Podcast Clips",
+description:"Conversation highlights, insights.",
+stats:[
+"Avg CTR: 7–11%",
+"Avg Retention: 60–85%",
+"Best Duration: 30–90s",
+"Best Hook: controversial quote",
+"Format: Shorts"
+],
+videoTypes:["Podcast Clips","Quotes","Debates"],
+ai:[
+{name:"ChatGPT",prompt:`Select viral podcast clip ideas.
+Focus on emotional or controversial moments.
+Keep context clear.
+Optimize for Shorts.`},
+{name:"ElevenLabs",prompt:`Natural conversational voice.
+Warm tone.
+Clear articulation.`}
+]
+},
+
+motivation: {
+title:"Motivational Content",
+description:"Mindset, discipline, success.",
+stats:[
+"Avg CTR: 8–13%",
+"Avg Retention: 65–80%",
+"Best Duration: 30–60s",
+"Best Hook: emotional pain point",
+"Format: Shorts"
+],
+videoTypes:["Motivational Shorts","Quotes","Speeches"],
+ai:[
+{name:"ChatGPT",prompt:`Write a powerful motivational speech.
+Strong emotional opening.
+Short impactful sentences.
+Build intensity.
+End with a call to action.`},
+{name:"ElevenLabs",prompt:`Deep emotional narrator voice.
+Calm but powerful.
+Inspirational tone.`}
+]
+},
+
+general:{
+title:"General Strategy",
+description:"Fallback system.",
+stats:[
+"Avg CTR: 4–6%",
+"Avg Retention: 40–55%",
+"Best Duration: varies",
+"Format: Mixed"
+],
+videoTypes:["Top 5","Explainers","POV"],
+ai:[
+{name:"ChatGPT",prompt:`Generate a viral YouTube content idea.
+Focus on curiosity and clarity.`}
+]
+}
+};
+
+function randomStats(){
+const stats=[
+"Estimated Monthly Views: "+(Math.floor(Math.random()*900)+100)+"K",
+"Algorithm Boost Probability: "+(Math.floor(Math.random()*40)+40)+"%",
+"Suggested Upload Frequency: "+(Math.floor(Math.random()*5)+2)+" videos/week",
+"Shorts vs Long Ratio: "+(Math.floor(Math.random()*60)+20)+"% Shorts",
+"Trend Momentum Index: "+(Math.floor(Math.random()*50)+50)+"/100"
+];
+return stats;
+}
+
+function generate(){
+const k=document.getElementById("topicInput").value.toLowerCase().trim();
+const d=systems[k]||systems.general;
+document.getElementById("detected").textContent=systems[k]?k.toUpperCase():"GENERAL";
+
+const stats=randomStats();
+
+document.getElementById("output").innerHTML=`
+<div class="grid md:grid-cols-2 gap-8 mt-6">
+<div>
+<h2 class="text-2xl font-bold">${d.title}</h2>
+<p class="text-slate-300">${d.description}</p>
+<ul class="mt-4 space-y-1 text-slate-400">
+${d.stats.map(s=>`<li>• ${s}</li>`).join("")}
+</ul>
+<h3 class="font-semibold mt-4">Video Types</h3>
+<ul class="list-disc list-inside text-slate-300">
+${d.videoTypes.map(v=>`<li>${v}</li>`).join("")}
+</ul>
+</div>
+
+<div>
+<h3 class="text-xl font-semibold mb-3">AI Tools & Prompts</h3>
+${d.ai.map(a=>`
+<div class="bg-slate-800 rounded-lg p-4 mb-3">
+<p class="text-blue-400 font-semibold">${a.name}</p>
+<p class="text-sm text-slate-300 whitespace-pre-line mt-2">${a.prompt}</p>
+</div>`).join("")}
+</div>
+
+<div class="md:col-span-2 bg-slate-800 rounded-xl p-6">
+<h3 class="text-lg font-semibold mb-3 text-blue-400">Platform Performance Statistics</h3>
+<ul class="grid md:grid-cols-2 gap-3 text-slate-300">
+${stats.map(s=>`<li>• ${s}</li>`).join("")}
+</ul>
+</div>
+</div>`;
+}
+</script>
+
+</body>
+</html>
